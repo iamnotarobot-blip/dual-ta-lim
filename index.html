@@ -5,73 +5,102 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dual ta'lim: murabbiylar uchun savolnoma</title>
 <style>
-  *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,"Segoe UI",Roboto,sans-serif;background:#f3f5f9;color:#1c2533;line-height:1.5}
-  header{background:#153e75;color:#fff;padding:28px 16px;text-align:center}
-  header h1{margin:0 0 6px;font-size:1.45rem}
-  header p{margin:0;opacity:.85;font-size:.95rem}
-  main{max-width:760px;margin:0 auto;padding:16px}
-  section,.q{background:#fff;border-radius:12px;padding:18px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
-  h2{font-size:1.15rem;color:#153e75;margin:24px 4px 12px}
-  fieldset{border:0;margin:0;padding:0}
-  legend{font-weight:600;margin-bottom:10px;padding:0}
-  label.opt{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:1px solid #d8dee9;border-radius:8px;margin-bottom:7px;cursor:pointer}
-  label.opt:hover{background:#eef3fb}
-  label.opt input{margin-top:5px}
-  .opt.right{background:#e6f6ea;border-color:#2e8b47}
-  .opt.wrong{background:#fdeaea;border-color:#c0392b}
-  .note{display:none;margin-top:8px;font-size:.92rem;color:#445}
-  .done .note{display:block}
-  input[type=text],textarea{width:100%;padding:10px;border:1px solid #c5cdda;border-radius:8px;font:inherit;margin:4px 0 12px}
-  textarea{min-height:80px;resize:vertical}
-  .scale{display:flex;gap:8px;flex-wrap:wrap}
-  .scale label{border:1px solid #d8dee9;border-radius:8px;padding:6px 14px;cursor:pointer}
-  button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:12px 20px;cursor:pointer;background:#153e75;color:#fff;margin:4px 6px 4px 0}
-  button.alt{background:#e3e8f1;color:#153e75}
-  #result{display:none;border:2px solid #153e75}
-  #score{font-size:1.6rem;font-weight:700;color:#153e75}
-  #warn{color:#c0392b;font-weight:600}
-  footer{text-align:center;font-size:.85rem;color:#667;padding:20px}
-  @media print{button{display:none}body{background:#fff}}
+:root{--otm:#1d4ed8;--work:#ea7a0c;--ink:#172033;--mut:#5d687c;--line:#dbe1ec}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:system-ui,"Segoe UI",Roboto,sans-serif;color:var(--ink);line-height:1.5;background:linear-gradient(105deg,#e8efff 0 50%,#fff1e0 50% 100%) fixed}
+main{max-width:720px;margin:0 auto;padding:14px}
+.card{background:#fff;border-radius:18px;padding:22px;box-shadow:0 8px 28px rgba(23,32,51,.10);margin-bottom:14px}
+.screen{display:none;animation:in .35s ease}.screen.on{display:block}
+@keyframes in{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+h1{font-size:1.45rem;margin:8px 0;text-align:center}h2{font-size:1.15rem;margin:0 0 14px}
+.sub{text-align:center;color:var(--mut);margin:0 0 16px}
+svg{display:block;width:100%;height:auto}
+.bridge{padding:12px 16px 10px}
+.ends{display:flex;justify-content:space-between;font-weight:700;font-size:.9rem}
+.ends span:first-child{color:var(--otm)}.ends span:last-child{color:var(--work)}
+.track{position:relative;height:10px;border-radius:9px;background:#e7ebf3;margin:16px 10px 8px}
+#fill{height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--otm),var(--work));transition:width .4s}
+#walker{position:absolute;top:-10px;left:0;width:30px;height:30px;margin-left:-15px;border-radius:50%;background:#fff;border:2px solid var(--ink);display:grid;place-items:center;font-size:16px;transition:left .4s}
+#stage{text-align:center;color:var(--mut);font-size:.85rem}
+label.f{display:block;font-weight:600;margin-bottom:4px}
+input[type=text],textarea{width:100%;padding:11px;border:1.5px solid var(--line);border-radius:10px;font:inherit;margin:4px 0 12px}
+input:focus,textarea:focus,button:focus-visible{outline:3px solid #93b4ff;outline-offset:1px}
+textarea{min-height:90px;resize:vertical}
+button{font:inherit;cursor:pointer}
+.btn{font-weight:700;border:0;border-radius:10px;padding:12px 22px;background:var(--ink);color:#fff;margin:8px 8px 0 0}
+.btn.alt{background:#e9edf5;color:var(--ink)}
+.btn:disabled{opacity:.35;cursor:default}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:13px 15px;margin-bottom:9px;transition:.15s}
+.opt:not(:disabled):hover{border-color:var(--otm);transform:translateX(4px)}
+.opt:disabled{cursor:default;color:var(--ink)}
+.opt.right{background:#e3f6e9;border-color:#218a45}.opt.right::after{content:" ✓";font-weight:700}
+.opt.wrong{background:#fde8e8;border-color:#c0392b}.opt.wrong::after{content:" ✗";font-weight:700}
+.note{display:none;border-left:5px solid var(--work);background:#fff8ee;border-radius:8px;padding:10px 12px;margin-top:6px}
+.tag{display:inline-block;background:#eef2ff;color:var(--otm);border-radius:20px;padding:3px 12px;font-size:.85rem;font-weight:700;margin-bottom:8px}
+.scale{display:flex;gap:8px;margin:6px 0 16px}
+.scale button{flex:1;padding:10px 0;border:2px solid var(--line);border-radius:10px;background:#fff;font-weight:700}
+.scale button[aria-pressed=true]{background:var(--work);border-color:var(--work);color:#fff}
+#ring{width:170px;height:170px;border-radius:50%;margin:8px auto 14px;display:grid;place-items:center;background:conic-gradient(var(--otm) 0,var(--work) var(--p),#e7ebf3 0)}
+#ring div{width:132px;height:132px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:2rem;font-weight:800}
+.center{text-align:center}
+#warn{color:#c0392b;font-weight:600;min-height:1.2em;margin:6px 0 0}
+@media print{.btn{display:none}body{background:#fff}}
 </style>
 </head>
 <body>
-<header>
-  <h1>Oliy ta'limda dual ta'limni tashkil etish va rivojlantirish</h1>
-  <p>Murabbiylar tayyorlash maxsus kursi · I modul · Savolnoma</p>
-</header>
 <main>
-  <section>
-    <label>F.I.Sh.<input type="text" id="name" autocomplete="name"></label>
-    <label>Korxona yoki tashkilot<input type="text" id="org"></label>
-    <label>Lavozim<input type="text" id="job"></label>
-  </section>
+<div class="card bridge" aria-live="polite">
+  <div class="ends"><span>🎓 OTM (nazariya)</span><span>Korxona (amaliyot) 🏭</span></div>
+  <div class="track"><div id="fill"></div><div id="walker" aria-hidden="true">🧑‍🎓</div></div>
+  <div id="stage"></div>
+</div>
 
-  <form id="form">
-    <h2>I qism. Bilimni tekshirish (15 ta savol, har biri 1 ball)</h2>
-    <div id="test"></div>
+<section class="card screen on" id="s-start">
+  <svg viewBox="0 0 600 170" role="img" aria-label="Universitet va korxonani bog'lovchi ko'prik">
+    <path d="M150 130 Q300 20 450 130" fill="none" stroke="#172033" stroke-width="5" stroke-dasharray="10 8"/>
+    <g fill="#1d4ed8"><path d="M30 70 90 35 150 70Z"/><rect x="40" y="75" width="14" height="60"/><rect x="83" y="75" width="14" height="60"/><rect x="126" y="75" width="14" height="60"/><rect x="28" y="137" width="124" height="14"/></g>
+    <g fill="#ea7a0c"><path d="M450 151V80l40 28V80l40 28V45h30v106Z"/></g>
+    <circle cx="300" cy="75" r="26" fill="#fff" stroke="#172033" stroke-width="4"/><text x="300" y="86" font-size="30" text-anchor="middle">🤝</text>
+  </svg>
+  <h1>Dual ta'limni tashkil etish va rivojlantirish</h1>
+  <p class="sub">Murabbiylar tayyorlash maxsus kursi · I modul · Savolnoma</p>
+  <label class="f">F.I.Sh.<input type="text" id="name" autocomplete="name"></label>
+  <label class="f">Korxona yoki tashkilot<input type="text" id="org"></label>
+  <label class="f">Lavozim<input type="text" id="job"></label>
+  <p id="warn" role="alert"></p>
+  <button class="btn" id="start">Ko'prikdan o'tishni boshlash →</button>
+</section>
 
-    <h2>II qism. Korxonangiz bo'yicha ochiq savollar</h2>
-    <section id="open"></section>
+<section class="card screen" id="s-test">
+  <span class="tag" id="qnum"></span>
+  <h2 id="qtext" tabindex="-1"></h2>
+  <div id="opts"></div>
+  <div class="note" id="note" role="status"></div>
+  <button class="btn" id="next" disabled>Keyingi →</button>
+</section>
 
-    <h2>III qism. Mashg'ulotni baholang (1 – past, 5 – yuqori)</h2>
-    <section id="survey"></section>
+<section class="card screen" id="s-open">
+  <h2>🏭 Korxonangiz uchun loyiha</h2>
+  <div id="open"></div>
+  <button class="btn" id="toSurvey">Keyingi →</button>
+</section>
 
-    <p id="warn" role="alert"></p>
-    <button type="submit">Yakunlash va natijani ko'rish</button>
-  </form>
+<section class="card screen" id="s-survey">
+  <h2>⭐ Mashg'ulotni baholang (1 – past, 5 – yuqori)</h2>
+  <div id="survey"></div>
+  <button class="btn" id="finish">Yakunlash</button>
+</section>
 
-  <section id="result">
-    <div id="score"></div>
-    <p id="level"></p>
-    <p>Javoblaringiz avtomatik yuborilmaydi. Natijani yuklab olib, o'qituvchiga yuboring.</p>
-    <button type="button" id="download">Natijani yuklab olish</button>
-    <button type="button" class="alt" onclick="window.print()">Chop etish / PDF</button>
-    <button type="button" class="alt" onclick="location.reload()">Qaytadan boshlash</button>
-  </section>
+<section class="card screen center" id="s-result">
+  <div id="ring"><div id="score"></div></div>
+  <h2 id="level"></h2>
+  <p>Javoblaringiz avtomatik yuborilmaydi. Natijani yuklab olib, o'qituvchiga yuboring.</p>
+  <button class="btn" id="download">Natijani yuklab olish</button>
+  <button class="btn alt" onclick="window.print()">Chop etish / PDF</button>
+  <button class="btn alt" onclick="location.reload()">Qaytadan</button>
+</section>
 </main>
-<footer>Ma'ruza matni asosida tuzildi · Buxoro, 2026</footer>
-
 <script>
 // Har bir savolda birinchi variant to'g'ri javob; sahifada variantlar aralashtiriladi.
 const questions = [
@@ -139,87 +168,91 @@ const surveyItems = [
 
 const $ = id => document.getElementById(id);
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+const total = questions.length, answers = [], ratings = [];
+let current = 0, score = 0, report = "";
 
-function option(name, value, text, cls) {
-  const l = el("label", "", cls), i = el("input");
-  i.type = "radio"; i.name = name; i.value = value;
-  l.append(i, el("span", text));
-  return l;
+function progress(p, text) {
+  $("fill").style.width = p + "%"; $("walker").style.left = p + "%"; $("stage").textContent = text;
 }
-
-questions.forEach(([text, opts, note], n) => {
-  const box = el("div", "", "q"), fs = el("fieldset");
-  fs.append(el("legend", `${n + 1}. ${text}`));
+function show(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id));
+  window.scrollTo(0, 0);
+}
+function question() {
+  const [text, opts, note] = questions[current];
+  $("qnum").textContent = `Savol ${current + 1} / ${total} · Ball: ${score}`;
+  $("qtext").textContent = text;
+  $("opts").replaceChildren(); $("note").style.display = "none"; $("next").disabled = true;
   const order = opts.map((_, i) => i);
   for (let i = order.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [order[i], order[j]] = [order[j], order[i]];
   }
-  order.forEach(i => fs.append(option("q" + n, i, opts[i], "opt")));
-  box.append(fs, el("div", "Izoh: " + note, "note"));
-  $("test").append(box);
-});
+  order.forEach(i => {
+    const b = el("button", opts[i], "opt"); b.type = "button"; b.dataset.i = i;
+    b.onclick = () => {
+      answers[current] = i;
+      if (i === 0) score++;
+      $("opts").querySelectorAll("button").forEach(x => { x.disabled = true; if (x.dataset.i === "0") x.classList.add("right"); });
+      if (i !== 0) b.classList.add("wrong");
+      $("note").textContent = (i === 0 ? "To'g'ri! " : "Noto'g'ri. ") + note;
+      $("note").style.display = "block";
+      $("qnum").textContent = `Savol ${current + 1} / ${total} · Ball: ${score}`;
+      $("next").disabled = false;
+      progress((current + 1) / total * 70, "1-bosqich: bilimni tekshirish");
+    };
+    $("opts").append(b);
+  });
+}
 
 openQuestions.forEach((text, n) => {
-  const l = el("label", `${n + 1}. ${text}`), t = el("textarea");
+  const l = el("label", `${n + 1}. ${text}`, "f"), t = el("textarea");
   t.id = "o" + n; l.append(t); $("open").append(l);
 });
-
 surveyItems.forEach((text, n) => {
-  const fs = el("fieldset"), row = el("div", "", "scale");
-  fs.append(el("legend", text));
-  for (let v = 1; v <= 5; v++) row.append(option("s" + n, v, v));
-  fs.append(row); fs.style.marginBottom = "14px"; $("survey").append(fs);
+  const row = el("div", "", "scale"); row.setAttribute("role", "group"); row.setAttribute("aria-label", text);
+  for (let v = 1; v <= 5; v++) {
+    const b = el("button", v); b.type = "button"; b.setAttribute("aria-pressed", "false");
+    b.onclick = () => { ratings[n] = v; [...row.children].forEach(x => x.setAttribute("aria-pressed", x === b)); };
+    row.append(b);
+  }
+  $("survey").append(el("strong", text), row);
 });
 
-let report = "";
-const picked = name => document.querySelector(`input[name="${name}"]:checked`);
-
-$("form").addEventListener("submit", e => {
-  e.preventDefault();
-  const missing = questions.map((_, n) => picked("q" + n) ? null : n + 1).filter(Boolean);
+$("start").onclick = () => {
   if (!$("name").value.trim()) { $("warn").textContent = "Iltimos, F.I.Sh. maydonini to'ldiring."; $("name").focus(); return; }
-  if (missing.length) { $("warn").textContent = "Javob berilmagan test savollari: " + missing.join(", "); return; }
-  $("warn").textContent = "";
-
-  let score = 0;
-  const lines = [];
-  questions.forEach(([text, opts], n) => {
-    const chosen = picked("q" + n), ok = chosen.value === "0";
-    if (ok) score++; else chosen.parentElement.classList.add("wrong");
-    document.querySelector(`input[name="q${n}"][value="0"]`).parentElement.classList.add("right");
-    chosen.closest(".q").classList.add("done");
-    lines.push(`${n + 1}. ${text}\n   Javob: ${opts[chosen.value]} (${ok ? "to'g'ri" : "noto'g'ri"})`);
-  });
-
-  const level = score >= 13 ? "A'lo natija!" : score >= 10 ? "Yaxshi natija." : score >= 8 ? "Qoniqarli. Izohlarni ko'rib chiqing." : "Ma'ruza matnini qayta o'qib chiqish tavsiya etiladi.";
+  show("s-test"); progress(0, "1-bosqich: bilimni tekshirish"); question();
+};
+$("next").onclick = () => {
+  if (++current < total) { question(); $("qtext").focus(); }
+  else { show("s-open"); progress(75, "2-bosqich: amaliy loyiha"); }
+};
+$("toSurvey").onclick = () => { show("s-survey"); progress(90, "3-bosqich: fikr-mulohaza"); };
+$("finish").onclick = () => {
+  const level = score >= 13 ? "A'lo natija! 🏆" : score >= 10 ? "Yaxshi natija 👏" : score >= 8 ? "Qoniqarli. Izohlarni yana bir ko'ring." : "Ma'ruza matnini qayta o'qib chiqish tavsiya etiladi.";
   report = [
     "DUAL TA'LIM SAVOLNOMASI",
     "F.I.Sh.: " + $("name").value,
     "Tashkilot: " + $("org").value,
     "Lavozim: " + $("job").value,
     "Sana: " + new Date().toLocaleDateString("ru-RU"),
-    `Test natijasi: ${score}/${questions.length}`,
-    "", "I QISM", ...lines,
+    `Test natijasi: ${score}/${total}`,
+    "", "I QISM", ...questions.map(([q, o], n) => `${n + 1}. ${q}\n   Javob: ${o[answers[n]]} (${answers[n] === 0 ? "to'g'ri" : "noto'g'ri"})`),
     "", "II QISM", ...openQuestions.map((q, n) => `${n + 1}. ${q}\n   ${$("o" + n).value.trim() || "—"}`),
-    "", "III QISM", ...surveyItems.map((s, n) => `${s}: ${picked("s" + n) ? picked("s" + n).value : "—"}`)
+    "", "III QISM", ...surveyItems.map((s, n) => `${s}: ${ratings[n] || "—"}`)
   ].join("\n");
-
-  $("score").textContent = `Natija: ${score} / ${questions.length}`;
+  show("s-result"); progress(100, "Manzilga yetdingiz!");
+  $("score").textContent = `${score}/${total}`;
+  $("ring").style.setProperty("--p", score / total * 100 + "%");
   $("level").textContent = level;
-  document.querySelectorAll("#test input, #survey input").forEach(i => i.disabled = true);
-  document.querySelectorAll("#form textarea").forEach(t => t.readOnly = true);
-  e.target.querySelector("button[type=submit]").style.display = "none";
-  $("result").style.display = "block";
-  $("result").scrollIntoView({ behavior: "smooth" });
-});
-
-$("download").addEventListener("click", () => {
+};
+$("download").onclick = () => {
   const a = el("a");
   a.href = URL.createObjectURL(new Blob(["\ufeff" + report], { type: "text/plain;charset=utf-8" }));
   a.download = "savolnoma_" + ($("name").value.trim().replace(/[^\p{L}\p{N}]+/gu, "_") || "natija") + ".txt";
   a.click();
-});
+};
+progress(0, "Boshlanish");
 </script>
 </body>
 </html>
