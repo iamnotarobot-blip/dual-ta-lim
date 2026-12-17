@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dual ta'lim: murabbiylar uchun savolnoma</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,"Segoe UI",Roboto,sans-serif;background:#f3f5f9;color:#1c2533;line-height:1.5}
+  header{background:#153e75;color:#fff;padding:28px 16px;text-align:center}
+  header h1{margin:0 0 6px;font-size:1.45rem}
+  header p{margin:0;opacity:.85;font-size:.95rem}
+  main{max-width:760px;margin:0 auto;padding:16px}
+  section,.q{background:#fff;border-radius:12px;padding:18px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+  h2{font-size:1.15rem;color:#153e75;margin:24px 4px 12px}
+  fieldset{border:0;margin:0;padding:0}
+  legend{font-weight:600;margin-bottom:10px;padding:0}
+  label.opt{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:1px solid #d8dee9;border-radius:8px;margin-bottom:7px;cursor:pointer}
+  label.opt:hover{background:#eef3fb}
+  label.opt input{margin-top:5px}
+  .opt.right{background:#e6f6ea;border-color:#2e8b47}
+  .opt.wrong{background:#fdeaea;border-color:#c0392b}
+  .note{display:none;margin-top:8px;font-size:.92rem;color:#445}
+  .done .note{display:block}
+  input[type=text],textarea{width:100%;padding:10px;border:1px solid #c5cdda;border-radius:8px;font:inherit;margin:4px 0 12px}
+  textarea{min-height:80px;resize:vertical}
+  .scale{display:flex;gap:8px;flex-wrap:wrap}
+  .scale label{border:1px solid #d8dee9;border-radius:8px;padding:6px 14px;cursor:pointer}
+  button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:12px 20px;cursor:pointer;background:#153e75;color:#fff;margin:4px 6px 4px 0}
+  button.alt{background:#e3e8f1;color:#153e75}
+  #result{display:none;border:2px solid #153e75}
+  #score{font-size:1.6rem;font-weight:700;color:#153e75}
+  #warn{color:#c0392b;font-weight:600}
+  footer{text-align:center;font-size:.85rem;color:#667;padding:20px}
+  @media print{button{display:none}body{background:#fff}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Oliy ta'limda dual ta'limni tashkil etish va rivojlantirish</h1>
+  <p>Murabbiylar tayyorlash maxsus kursi · I modul · Savolnoma</p>
+</header>
+<main>
+  <section>
+    <label>F.I.Sh.<input type="text" id="name" autocomplete="name"></label>
+    <label>Korxona yoki tashkilot<input type="text" id="org"></label>
+    <label>Lavozim<input type="text" id="job"></label>
+  </section>
+
+  <form id="form">
+    <h2>I qism. Bilimni tekshirish (15 ta savol, har biri 1 ball)</h2>
+    <div id="test"></div>
+
+    <h2>II qism. Korxonangiz bo'yicha ochiq savollar</h2>
+    <section id="open"></section>
+
+    <h2>III qism. Mashg'ulotni baholang (1 – past, 5 – yuqori)</h2>
+    <section id="survey"></section>
+
+    <p id="warn" role="alert"></p>
+    <button type="submit">Yakunlash va natijani ko'rish</button>
+  </form>
+
+  <section id="result">
+    <div id="score"></div>
+    <p id="level"></p>
+    <p>Javoblaringiz avtomatik yuborilmaydi. Natijani yuklab olib, o'qituvchiga yuboring.</p>
+    <button type="button" id="download">Natijani yuklab olish</button>
+    <button type="button" class="alt" onclick="window.print()">Chop etish / PDF</button>
+    <button type="button" class="alt" onclick="location.reload()">Qaytadan boshlash</button>
+  </section>
+</main>
+<footer>Ma'ruza matni asosida tuzildi · Buxoro, 2026</footer>
+
+<script>
+// Har bir savolda birinchi variant to'g'ri javob; sahifada variantlar aralashtiriladi.
+const questions = [
+ ["Dual ta'limning bosh g'oyasi nima?",
+  ["Ikki joydagi ta'lim orqali yagona o'quv natijasiga erishish","Talabani ikki xil joyda o'qitishning o'zi","Nazariy darslarni to'liq korxonaga ko'chirish","Talabani o'qish davrida ishchi kuchi sifatida band qilish"],
+  "Muhimi joy emas, bir-biriga bog'langan yagona o'quv natijasi."],
+ ["Dual ta'lim oddiy ishlab chiqarish amaliyotidan nimasi bilan farq qiladi?",
+  ["Ish joyidagi vazifalar o'quv maqsadi, taqvim, murabbiy va baholash mezoni bilan oldindan bog'lanadi","U faqat yozgi ta'til paytida o'tkaziladi","Unda korxona o'quv dasturida qatnashmaydi","Unda baholash talab qilinmaydi"],
+  "Korxona o'quv dasturining faol hamkoriga aylanadi."],
+ ["O'zbekistonda dual ta'limning huquqiy asosi “Ta'lim to'g'risida”gi Qonunning (O'RQ–637) qaysi moddasida mustahkamlangan?",
+  ["17-modda","7-modda","27-modda","37-modda"],
+  "2020-yil 23-sentabrdagi Qonunning 17-moddasi."],
+ ["Vazirlar Mahkamasining 2025-yil 16-yanvardagi 14-son qarori nimani belgilaydi?",
+  ["Oliy ta'limda dual ta'limni tashkil etishning amaliy tartibini","Faqat umumiy o'rta ta'lim dasturlarini","Faqat xorijiy talabalar qabulini","Korxonalarni soliqdan to'liq ozod qilishni"],
+  "Qarorda hamkorlikdagi dasturlar va tomonlarning vazifalari belgilangan."],
+ ["PF–209 bo'yicha yangi tizim qaysi o'quv yilidan joriy etiladi?",
+  ["2027/2028","2025/2026","2026/2027","2028/2029"],
+  "Ish beruvchilar buyurtmasi asosida 2027/2028-o'quv yilidan."],
+ ["Yangi tizimda OTMda o'tiladigan nazariy qism kamida necha foiz?",
+  ["30 foiz","10 foiz","50 foiz","70 foiz"],
+  "Kamida 30 foiz. Bu barcha yo'nalishga bir xil 30/70 jadvali degani emas."],
+ ["Bir murabbiyga ko'pi bilan nechta talaba biriktirilishi mumkin?",
+  ["15 nafar","5 nafar","25 nafar","30 nafar"],
+  "15 nafardan ko'p talaba biriktirilmaydi."],
+ ["Har bir talaba uchun o'quv yiliga necha soat murabbiylik ish hajmi hisoblanadi?",
+  ["30 soat","15 soat","72 soat","120 soat"],
+  "Bu korxonadagi umumiy amaliy mashg'ulot soati emas."],
+ ["Talabaga korxona hisobidan to'lanadigan oylik ish haqi kamida qancha bo'lishi kerak?",
+  ["Mehnatga haq to'lashning eng kam miqdorida","Eng kam miqdorning yarmida","Xodimlarning o'rtacha ish haqida","Belgilangan quyi chegara yo'q"],
+  "O'qish davri davomida kamida eng kam miqdorda."],
+ ["Talaba o'qishni bitirgach, tegishli korxona yoki uning tizimida kamida necha yil ishlab beradi?",
+  ["2 yil","1 yil","3 yil","5 yil"],
+  "Kamida ikki yil."],
+ ["Belgilangan sohalarda korxonaning dual talabalarga to'lagan ish haqi xarajatlarining qancha qismini subsidiya bilan qoplash nazarda tutilgan?",
+  ["50 foizini","25 foizini","75 foizini","100 foizini"],
+  "2027-yil 1-yanvardan, o'quv yili yakunida."],
+ ["Murabbiyning asosiy vazifalari qaysi qatorda to'g'ri ko'rsatilgan?",
+  ["Rejalashtirish, o'rgatish, kuzatish va baholash, OTM bilan aloqa","Ma'ruza o'qish, imtihon olish, diplom berish","Qabul kvotasini belgilash va grant ajratish","Faqat xavfsizlik yo'riqnomasini o'tkazish"],
+  "Ma'ruzada murabbiyning to'rtta vazifasi ajratilgan."],
+ ["Talabaga qayta aloqa berishda qaysi yondashuv to'g'ri?",
+  ["Fikrni shaxsga emas, bajarilgan ishga qaratish","Xatoni jamoa oldida keskin tanqid qilish","Faqat ish tezligini baholash","Kurs oxirigacha fikr bildirmaslik"],
+  "Kamsitish va uyaltirish kasbiy rivojlanishga to'sqinlik qiladi."],
+ ["Germaniyadagi DHBW Mannheim modeliga qaysi belgi xos?",
+  ["Universitet va korxonada odatda har uch oyda navbatma-navbat o'qish","Amaliyotni faqat bitiruv yilida o'tash","Korxona bilan shartnomasiz o'qish","Barcha mashg'ulotlarni masofadan o'tash"],
+  "Muntazam blokli almashinuv va korxona bilan erta shartnoma."],
+ ["Finlyandiya amaliy fanlar universitetlari tajribasining asosiy xususiyati qaysi?",
+  ["Ish joyidagi amaliy tayyorgarlik kreditlar orqali tan olinadi","Barcha dasturlarda oylik to'lov majburiy va bir xil","Amaliyot o'quv dasturiga kiritilmaydi","Barcha dasturlar Germaniyadagi shartnoma shaklida"],
+  "Masalan, Metropoliada amaliyot 30 kredit (20 hafta)."]
+];
+
+const openQuestions = [
+ "Korxonangizda talaba bir oy davomida qanday uchta amaliy kompetensiyani egallashi mumkin?",
+ "Ularning o'zlashtirilganini qanday dalil va mezon bilan isbotlaysiz?",
+ "Korxonangizda kelgusi yillarda qaysi yo'nalish mutaxassislariga ehtiyoj bor?",
+ "Talaba xavfsizligini qanday ta'minlaysiz?",
+ "Dual ta'limni joriy etishda qanday qiyinchiliklarni kutyapsiz va qanday yordam kerak?"
+];
+
+const surveyItems = [
+ "Mavzu tushunarli bayon qilindi",
+ "Xalqaro tajriba bo'yicha misollar foydali bo'ldi",
+ "Murabbiyning vazifalari menga aniq bo'ldi",
+ "Olingan bilimlarni ish joyimda qo'llay olaman"
+];
+
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+
+function option(name, value, text, cls) {
+  const l = el("label", "", cls), i = el("input");
+  i.type = "radio"; i.name = name; i.value = value;
+  l.append(i, el("span", text));
+  return l;
+}
+
+questions.forEach(([text, opts, note], n) => {
+  const box = el("div", "", "q"), fs = el("fieldset");
+  fs.append(el("legend", `${n + 1}. ${text}`));
+  const order = opts.map((_, i) => i);
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  order.forEach(i => fs.append(option("q" + n, i, opts[i], "opt")));
+  box.append(fs, el("div", "Izoh: " + note, "note"));
+  $("test").append(box);
+});
+
+openQuestions.forEach((text, n) => {
+  const l = el("label", `${n + 1}. ${text}`), t = el("textarea");
+  t.id = "o" + n; l.append(t); $("open").append(l);
+});
+
+surveyItems.forEach((text, n) => {
+  const fs = el("fieldset"), row = el("div", "", "scale");
+  fs.append(el("legend", text));
+  for (let v = 1; v <= 5; v++) row.append(option("s" + n, v, v));
+  fs.append(row); fs.style.marginBottom = "14px"; $("survey").append(fs);
+});
+
+let report = "";
+const picked = name => document.querySelector(`input[name="${name}"]:checked`);
+
+$("form").addEventListener("submit", e => {
+  e.preventDefault();
+  const missing = questions.map((_, n) => picked("q" + n) ? null : n + 1).filter(Boolean);
+  if (!$("name").value.trim()) { $("warn").textContent = "Iltimos, F.I.Sh. maydonini to'ldiring."; $("name").focus(); return; }
+  if (missing.length) { $("warn").textContent = "Javob berilmagan test savollari: " + missing.join(", "); return; }
+  $("warn").textContent = "";
+
+  let score = 0;
+  const lines = [];
+  questions.forEach(([text, opts], n) => {
+    const chosen = picked("q" + n), ok = chosen.value === "0";
+    if (ok) score++; else chosen.parentElement.classList.add("wrong");
+    document.querySelector(`input[name="q${n}"][value="0"]`).parentElement.classList.add("right");
+    chosen.closest(".q").classList.add("done");
+    lines.push(`${n + 1}. ${text}\n   Javob: ${opts[chosen.value]} (${ok ? "to'g'ri" : "noto'g'ri"})`);
+  });
+
+  const level = score >= 13 ? "A'lo natija!" : score >= 10 ? "Yaxshi natija." : score >= 8 ? "Qoniqarli. Izohlarni ko'rib chiqing." : "Ma'ruza matnini qayta o'qib chiqish tavsiya etiladi.";
+  report = [
+    "DUAL TA'LIM SAVOLNOMASI",
+    "F.I.Sh.: " + $("name").value,
+    "Tashkilot: " + $("org").value,
+    "Lavozim: " + $("job").value,
+    "Sana: " + new Date().toLocaleDateString("ru-RU"),
+    `Test natijasi: ${score}/${questions.length}`,
+    "", "I QISM", ...lines,
+    "", "II QISM", ...openQuestions.map((q, n) => `${n + 1}. ${q}\n   ${$("o" + n).value.trim() || "—"}`),
+    "", "III QISM", ...surveyItems.map((s, n) => `${s}: ${picked("s" + n) ? picked("s" + n).value : "—"}`)
+  ].join("\n");
+
+  $("score").textContent = `Natija: ${score} / ${questions.length}`;
+  $("level").textContent = level;
+  document.querySelectorAll("#test input, #survey input").forEach(i => i.disabled = true);
+  document.querySelectorAll("#form textarea").forEach(t => t.readOnly = true);
+  e.target.querySelector("button[type=submit]").style.display = "none";
+  $("result").style.display = "block";
+  $("result").scrollIntoView({ behavior: "smooth" });
+});
+
+$("download").addEventListener("click", () => {
+  const a = el("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff" + report], { type: "text/plain;charset=utf-8" }));
+  a.download = "savolnoma_" + ($("name").value.trim().replace(/[^\p{L}\p{N}]+/gu, "_") || "natija") + ".txt";
+  a.click();
+});
+</script>
+</body>
+</html>
